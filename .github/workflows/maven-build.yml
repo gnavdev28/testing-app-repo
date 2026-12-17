@@ -27,3 +27,5 @@ jobs:
           cache: maven
       - name: Build with Maven Wrapper
         run: ./mvnw -B verify
+      - name: Run SpotBugs Static Analysis
+        run: ./mvnw -B compile spotbugs:spotbugs
