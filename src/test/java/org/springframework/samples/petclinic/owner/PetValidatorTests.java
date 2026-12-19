@@ -84,6 +84,18 @@ class PetValidatorTests {
 		assertFalse(errors.hasErrors());
 	}
 
+	@Test
+	void validateWithPetNameAtMaximumLength() {
+		petType.setName(petTypeName);
+		pet.setName("A".repeat(30));
+		pet.setType(petType);
+		pet.setBirthDate(petBirthDate);
+
+		petValidator.validate(pet, errors);
+
+		assertFalse(errors.hasErrors());
+	}
+
 	@Nested
 	class ValidateHasErrors {
 
@@ -108,6 +120,19 @@ class PetValidatorTests {
 			petValidator.validate(pet, errors);
 
 			assertTrue(errors.hasFieldErrors("type"));
+		}
+
+		@Test
+		void validateWithNullTypeForExistingPet() {
+			pet.setId(1);
+			pet.setName(petName);
+			pet.setType(null);
+			pet.setBirthDate(petBirthDate);
+
+			petValidator.validate(pet, errors);
+
+			assertFalse(errors.hasFieldErrors("type"));
+			assertFalse(errors.hasErrors());
 		}
 
 		@Test
