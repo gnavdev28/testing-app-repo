@@ -45,6 +45,8 @@ public class VisitStepDefinitions {
 
 	private List<Integer> visitIdsBefore;
 
+	private long rowsBefore;
+
 	private LocalDate date;
 
 	private String description;
@@ -64,6 +66,7 @@ public class VisitStepDefinitions {
 		ownerId = owner.getId();
 		petId = pet.getId();
 		visitIdsBefore = pet.getVisits().stream().map(Visit::getId).toList();
+		rowsBefore = visitRows();
 		mvc.perform(get(FORM_URL, ownerId, petId)).andExpect(status().isOk()).andExpect(view().name(FORM_VIEW));
 		entities.clear();
 	}
@@ -76,18 +79,20 @@ public class VisitStepDefinitions {
 			.perform(post(FORM_URL, ownerId, petId).param("date", date.toString()).param("description", description));
 	}
 
-	private List<Visit> reloadVisits() {
-		Pet pet = owners.findById(ownerId).orElseThrow().getPet(petId);
-		assertThat(pet).isNotNull();
-		return List.copyOf(pet.getVisits());
+	// Counts inserted rows without flushing, so only visits the controller saved count.
+	private long visitRows() {
+		return entities.createQuery("select count(v) from Visit v", Long.class).getSingleResult();
 	}
 
 	@Then("the visit is saved with the submitted details")
 	public void saved() throws Exception {
 		response.andExpect(status().isFound()).andExpect(redirectedUrl("/owners/" + ownerId));
+		assertThat(visitRows()).isEqualTo(rowsBefore + 1);
 		entities.flush();
 		entities.clear();
-		List<Visit> visits = reloadVisits();
+		Pet pet = owners.findById(ownerId).orElseThrow().getPet(petId);
+		assertThat(pet).isNotNull();
+		List<Visit> visits = List.copyOf(pet.getVisits());
 		assertThat(visits).hasSize(visitIdsBefore.size() + 1);
 		assertThat(visits).filteredOn(visit -> !visitIdsBefore.contains(visit.getId()))
 			.singleElement()
@@ -103,8 +108,7 @@ public class VisitStepDefinitions {
 			.andExpect(view().name(FORM_VIEW))
 			.andExpect(model().attributeErrorCount("visit", 1))
 			.andExpect(model().attributeHasFieldErrorCode("visit", field, code));
-		entities.clear();
-		assertThat(reloadVisits()).hasSize(visitIdsBefore.size());
+		assertThat(visitRows()).isEqualTo(rowsBefore);
 	}
 
 }

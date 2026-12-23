@@ -76,7 +76,7 @@ public class PetStepDefinitions {
 	@Then("the pet is saved with the submitted details")
 	public void saved() throws Exception {
 		response.andExpect(status().isFound()).andExpect(redirectedUrl("/owners/" + ownerId));
-		entities.flush();
+		// No flush here: it would save the pet even if the controller did not.
 		entities.clear();
 		Owner owner = owners.findById(ownerId).orElseThrow();
 		assertThat(owner.getPets()).hasSize(countBefore + 1);
