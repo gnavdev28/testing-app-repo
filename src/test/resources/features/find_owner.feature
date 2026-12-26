@@ -11,5 +11,5 @@ Feature: Find an owner by last name
     Then the results contain only Betty Davis and Harold Davis
 
   Scenario: BDD-TK03 - No match returns to the search form
-    When I search for "ZzzzNoOwner"
+    When I search for "NonExisting123"
     Then the search form reports that the last name was not found
