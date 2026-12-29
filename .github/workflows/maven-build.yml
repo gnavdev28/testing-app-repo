@@ -30,7 +30,7 @@ jobs:
       - name: Run SpotBugs Static Analysis
         run: ./mvnw -B compile spotbugs:spotbugs
       - name: Run PITest Mutation Coverage
-        run: ./mvnw -B test-compile org.pitest:pitest-maven:mutationCoverage
+        run: ./mvnw -B test-compile org.pitest:pitest-maven:mutationCoverage -DexcludedTestClasses=org.springframework.samples.petclinic.e2e.*
       - name: Upload Test & Analysis Reports
         if: always()
         uses: actions/upload-artifact@v4
